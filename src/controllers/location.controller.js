@@ -8,7 +8,6 @@ const getNearbyUsers = async (req, res) => {
 
   try {
     const { longitude, latitude } = req.body;
-
     const parsedLongitude = parseFloat(longitude);
     const parsedLatitude = parseFloat(latitude);
 
