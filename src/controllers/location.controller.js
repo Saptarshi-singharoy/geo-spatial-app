@@ -20,7 +20,8 @@ const getNearbyUsers = async (req, res) => {
     const earthRadiusInKm = 6378.1;
 
     // Perform the $geoWithin query with $centerSphere
-    const nearbyUsers = await User.find({
+    const nearbyUsers = await User
+    .find({
       location: {
         $geoWithin: {
           $centerSphere: [
@@ -29,7 +30,12 @@ const getNearbyUsers = async (req, res) => {
           ],
         },
       },
-    }).select("name email");
+    })
+    .select("name email profilePhotoUrl phone collections")
+    .populate({
+      path: 'collections',
+      select: 'title author genre images description'
+    });
 
     console.log(nearbyUsers);
 
