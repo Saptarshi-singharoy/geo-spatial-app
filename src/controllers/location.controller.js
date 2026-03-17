@@ -20,22 +20,45 @@ const getNearbyUsers = async (req, res) => {
     const earthRadiusInKm = 6378.1;
 
     // Perform the $geoWithin query with $centerSphere
-    const nearbyUsers = await User
-    .find({
-      location: {
-        $geoWithin: {
-          $centerSphere: [
-            [parsedLongitude, parsedLatitude],
-            radiusInKm / earthRadiusInKm,
-          ],
+    const nearbyUsers = await User.aggregate([
+      {
+        $geoNear: {
+          near: {
+            type: "Point",
+            coordinates: [parsedLongitude, parsedLatitude],
+          },
+          distanceField: "distance",
+          maxDistance: radiusInKm * 1000, // meters
+          spherical: true,
         },
       },
-    })
-    .select("name email profilePhotoUrl phone collections")
-    .populate({
-      path: 'collections',
-      select: 'title author genre images description'
-    });
+      {
+        $lookup: {
+          from: "books",
+          localField: "collections",
+          foreignField: "_id",
+          as: "collections",
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          name: 1,
+          email: 1,
+          phone: 1,
+          profilePhotoUrl: 1,
+          collections: {
+            _id: 1,
+            title: 1,
+            author: 1,
+            genre: 1,
+            images: 1,
+            description: 1,
+          },
+          distance: 1,
+        },
+      },
+    ]);
 
     console.log(nearbyUsers);
 
@@ -45,8 +68,8 @@ const getNearbyUsers = async (req, res) => {
         new ApiResponse(
           200,
           nearbyUsers,
-          "fetched nearby users withing 5KM Radius"
-        )
+          "fetched nearby users withing 5KM Radius",
+        ),
       );
   } catch (error) {
     res.json({ error });
@@ -66,7 +89,7 @@ const updateUserLocation = async (req, res) => {
     const user = await User.findOneAndUpdate(
       { email },
       { $set: { "location.coordinates": [longitude, latitude] } },
-      { new: true }
+      { new: true },
     ).select("name location");
 
     // console.log(user);

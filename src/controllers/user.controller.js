@@ -1,12 +1,11 @@
 import User from "../models/user.model.js";
 import { ApiError } from "../utils/apiError.js";
 import { ApiResponse } from "../utils/apiResponse.js";
-import crypto from 'node:crypto'
-
+import crypto from "node:crypto";
 
 const registerUser = async (req, res) => {
   try {
-    const { name, email, location, phone, passwordHash } = req.body;
+    const { name, email, location, phone, password } = req.body;
 
     // latitude = location[1], longitude = location[0]
 
@@ -18,10 +17,9 @@ const registerUser = async (req, res) => {
       name,
       email,
       phone,
-      passwordHash,
-      followers: req.body.followers || [],
-      following: req.body.following || [],
+      passwordHash: password,
       location,
+      collections: [],
     });
 
     res.status(201).json({ user, message: "success" });

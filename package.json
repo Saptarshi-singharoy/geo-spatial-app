@@ -11,12 +11,15 @@
   "author": "Saptarshi Singha Roy",
   "license": "ISC",
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "http": "^0.0.1-security",
+    "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.1.0",
     "mongoose": "^8.7.2",
+    "multer": "^2.1.1",
     "nodemon": "^3.1.7",
     "ws": "^8.18.0"
   }
